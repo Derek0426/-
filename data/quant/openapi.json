@@ -1,0 +1,2231 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Quantitative Portfolio Intelligence Engine",
+    "description": "Synthetic Demo Data. Returns, risk and weights are decimal fractions. No orders.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/quant/assets": {
+      "get": {
+        "tags": [
+          "quant"
+        ],
+        "summary": "List Assets",
+        "operationId": "list_assets_api_quant_assets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or infeasible portfolio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quant/signals": {
+      "get": {
+        "tags": [
+          "quant"
+        ],
+        "summary": "Signals",
+        "operationId": "signals_api_quant_signals_get",
+        "parameters": [
+          {
+            "name": "assets",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assets"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "name": "horizon_sessions",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 126,
+              "minimum": 1,
+              "default": 21,
+              "title": "Horizon Sessions"
+            }
+          },
+          {
+            "name": "forecast_model",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ridge",
+                "factor_score"
+              ],
+              "type": "string",
+              "default": "ridge",
+              "title": "Forecast Model"
+            }
+          },
+          {
+            "name": "enabled_groups",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "momentum",
+                      "volatility",
+                      "mean_reversion",
+                      "trend",
+                      "risk_adjusted"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Enabled Groups"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or infeasible portfolio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio/optimize": {
+      "post": {
+        "tags": [
+          "quant"
+        ],
+        "summary": "Allocation",
+        "operationId": "allocation_api_portfolio_optimize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or infeasible portfolio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio/risk": {
+      "post": {
+        "tags": [
+          "quant"
+        ],
+        "summary": "Risk",
+        "operationId": "risk_api_portfolio_risk_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or infeasible portfolio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio/backtest": {
+      "post": {
+        "tags": [
+          "quant"
+        ],
+        "summary": "Historical",
+        "operationId": "historical_api_portfolio_backtest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BacktestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacktestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or infeasible portfolio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio/demo": {
+      "get": {
+        "tags": [
+          "quant"
+        ],
+        "summary": "Demo",
+        "operationId": "demo_api_portfolio_demo_get",
+        "parameters": [
+          {
+            "name": "profile",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "conservative",
+                "balanced",
+                "aggressive"
+              ],
+              "type": "string",
+              "default": "balanced",
+              "title": "Profile"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or infeasible portfolio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AssetSignal": {
+        "properties": {
+          "features": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Features"
+          },
+          "signals": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Signals"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "expected_return": {
+            "type": "number",
+            "title": "Expected Return"
+          },
+          "annual_volatility": {
+            "type": "number",
+            "title": "Annual Volatility"
+          },
+          "oof_rmse": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oof Rmse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "features",
+          "signals",
+          "score",
+          "expected_return",
+          "annual_volatility",
+          "oof_rmse"
+        ],
+        "title": "AssetSignal"
+      },
+      "AssetsResponse": {
+        "properties": {
+          "assets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assets"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "cash": {
+            "type": "string",
+            "title": "Cash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assets",
+          "data",
+          "cash"
+        ],
+        "title": "AssetsResponse"
+      },
+      "Assumptions": {
+        "properties": {
+          "min_cash": {
+            "type": "number",
+            "title": "Min Cash"
+          },
+          "max_weight": {
+            "type": "number",
+            "title": "Max Weight"
+          },
+          "risk_preference": {
+            "type": "number",
+            "title": "Risk Preference"
+          },
+          "target_vol": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Vol"
+          },
+          "turnover_limit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnover Limit"
+          },
+          "turnover_penalty": {
+            "type": "number",
+            "title": "Turnover Penalty"
+          },
+          "fee_bps": {
+            "type": "number",
+            "title": "Fee Bps"
+          },
+          "horizon_sessions": {
+            "type": "integer",
+            "title": "Horizon Sessions"
+          },
+          "forecast_model": {
+            "type": "string",
+            "title": "Forecast Model"
+          },
+          "ridge_alpha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ridge Alpha"
+          },
+          "enabled_groups": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "momentum",
+                "volatility",
+                "mean_reversion",
+                "trend",
+                "risk_adjusted"
+              ]
+            },
+            "type": "array",
+            "title": "Enabled Groups"
+          },
+          "risk_budgets": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Risk Budgets"
+          },
+          "cash_daily_return": {
+            "type": "number",
+            "title": "Cash Daily Return"
+          },
+          "covariance": {
+            "$ref": "#/components/schemas/Covariance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "min_cash",
+          "max_weight",
+          "risk_preference",
+          "target_vol",
+          "turnover_limit",
+          "turnover_penalty",
+          "fee_bps",
+          "horizon_sessions",
+          "forecast_model",
+          "ridge_alpha",
+          "enabled_groups",
+          "risk_budgets",
+          "cash_daily_return",
+          "covariance"
+        ],
+        "title": "Assumptions"
+      },
+      "Attribution": {
+        "properties": {
+          "objective": {
+            "type": "string",
+            "title": "Objective"
+          },
+          "at_asset_cap": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "At Asset Cap"
+          },
+          "at_cash_floor": {
+            "type": "boolean",
+            "title": "At Cash Floor"
+          },
+          "largest_risk_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Largest Risk Source"
+          },
+          "realized_risk_budget_gap": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Realized Risk Budget Gap"
+          }
+        },
+        "type": "object",
+        "required": [
+          "objective",
+          "at_asset_cap",
+          "at_cash_floor",
+          "largest_risk_source",
+          "realized_risk_budget_gap"
+        ],
+        "title": "Attribution"
+      },
+      "BacktestRequest": {
+        "properties": {
+          "assets": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assets"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "conservative",
+              "balanced",
+              "aggressive"
+            ],
+            "title": "Profile",
+            "default": "balanced"
+          },
+          "forecast_model": {
+            "type": "string",
+            "enum": [
+              "ridge",
+              "factor_score"
+            ],
+            "title": "Forecast Model",
+            "default": "ridge"
+          },
+          "horizon_sessions": {
+            "type": "integer",
+            "maximum": 126.0,
+            "minimum": 1.0,
+            "title": "Horizon Sessions",
+            "description": "Forecast holding period in trading sessions after fill.",
+            "default": 21
+          },
+          "enabled_groups": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "momentum",
+                    "volatility",
+                    "mean_reversion",
+                    "trend",
+                    "risk_adjusted"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled Groups"
+          },
+          "current_weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number",
+                  "maximum": 1.0,
+                  "minimum": 0.0
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Weights",
+            "description": "Include CASH. Omitted symbols have zero weight; default is all cash."
+          },
+          "max_weight": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Weight"
+          },
+          "min_cash": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Cash"
+          },
+          "target_vol": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Vol",
+            "description": "Annual volatility ceiling; null uses the preset."
+          },
+          "risk_preference": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 50.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Preference"
+          },
+          "risk_budgets": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Budgets"
+          },
+          "turnover_limit": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnover Limit"
+          },
+          "turnover_penalty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnover Penalty"
+          },
+          "fee_bps": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Fee Bps",
+            "description": "Fee in basis points per unit of one-way turnover.",
+            "default": 5
+          },
+          "rebalance_sessions": {
+            "type": "integer",
+            "maximum": 126.0,
+            "minimum": 1.0,
+            "title": "Rebalance Sessions",
+            "default": 21
+          },
+          "split_fraction": {
+            "type": "number",
+            "maximum": 0.85,
+            "minimum": 0.2,
+            "title": "Split Fraction",
+            "default": 0.65
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BacktestRequest"
+      },
+      "BacktestResponse": {
+        "properties": {
+          "data_label": {
+            "type": "string",
+            "title": "Data Label"
+          },
+          "data_sha256": {
+            "type": "string",
+            "title": "Data Sha256"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "conservative",
+              "balanced",
+              "aggressive"
+            ],
+            "title": "Profile"
+          },
+          "forecast_model": {
+            "type": "string",
+            "enum": [
+              "ridge",
+              "factor_score"
+            ],
+            "title": "Forecast Model"
+          },
+          "enabled_groups": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "momentum",
+                "volatility",
+                "mean_reversion",
+                "trend",
+                "risk_adjusted"
+              ]
+            },
+            "type": "array",
+            "title": "Enabled Groups"
+          },
+          "horizon_sessions": {
+            "type": "integer",
+            "title": "Horizon Sessions"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/PolicyView"
+          },
+          "split_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Split Date"
+          },
+          "first_execution": {
+            "type": "string",
+            "format": "date",
+            "title": "First Execution"
+          },
+          "last_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Date"
+          },
+          "initial_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Initial Weights"
+          },
+          "fee_bps": {
+            "type": "number",
+            "title": "Fee Bps"
+          },
+          "rebalance_sessions": {
+            "type": "integer",
+            "title": "Rebalance Sessions"
+          },
+          "split_fraction": {
+            "type": "number",
+            "title": "Split Fraction"
+          },
+          "strategies": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Strategy"
+            },
+            "type": "object",
+            "title": "Strategies"
+          },
+          "execution": {
+            "type": "string",
+            "title": "Execution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data_label",
+          "data_sha256",
+          "profile",
+          "forecast_model",
+          "enabled_groups",
+          "horizon_sessions",
+          "policy",
+          "split_date",
+          "first_execution",
+          "last_date",
+          "initial_weights",
+          "fee_bps",
+          "rebalance_sessions",
+          "split_fraction",
+          "strategies",
+          "execution"
+        ],
+        "title": "BacktestResponse"
+      },
+      "Benchmark": {
+        "properties": {
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "expected_horizon_return": {
+            "type": "number",
+            "title": "Expected Horizon Return"
+          },
+          "annual_volatility": {
+            "type": "number",
+            "title": "Annual Volatility"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "equal_weight",
+              "min_variance",
+              "risk_parity",
+              "mean_variance"
+            ],
+            "title": "Method"
+          },
+          "active_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Active Weights"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weights",
+          "expected_horizon_return",
+          "annual_volatility",
+          "method",
+          "active_weights"
+        ],
+        "title": "Benchmark"
+      },
+      "Covariance": {
+        "properties": {
+          "estimator": {
+            "type": "string",
+            "title": "Estimator"
+          },
+          "daily_observations": {
+            "type": "integer",
+            "title": "Daily Observations"
+          },
+          "shrinkage": {
+            "type": "number",
+            "title": "Shrinkage"
+          },
+          "min_eigenvalue": {
+            "type": "number",
+            "title": "Min Eigenvalue"
+          },
+          "condition_number": {
+            "type": "number",
+            "title": "Condition Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimator",
+          "daily_observations",
+          "shrinkage",
+          "min_eigenvalue",
+          "condition_number"
+        ],
+        "title": "Covariance"
+      },
+      "CurvePoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "equity": {
+            "type": "number",
+            "title": "Equity"
+          },
+          "drawdown": {
+            "type": "number",
+            "title": "Drawdown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "equity",
+          "drawdown"
+        ],
+        "title": "CurvePoint"
+      },
+      "DemoResponse": {
+        "properties": {
+          "allocation": {
+            "$ref": "#/components/schemas/OptimizeResponse"
+          },
+          "backtest": {
+            "$ref": "#/components/schemas/BacktestResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "allocation",
+          "backtest"
+        ],
+        "title": "DemoResponse"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/InputIssue"
+            },
+            "type": "array",
+            "title": "Fields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse"
+      },
+      "ExtremeMove": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "asset": {
+            "type": "string",
+            "title": "Asset"
+          },
+          "simple_return": {
+            "type": "number",
+            "title": "Simple Return"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "asset",
+          "simple_return"
+        ],
+        "title": "ExtremeMove"
+      },
+      "Fit": {
+        "properties": {
+          "train_dates": {
+            "type": "integer",
+            "title": "Train Dates"
+          },
+          "last_train_feature": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Train Feature"
+          },
+          "last_train_label_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Train Label End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_dates",
+          "last_train_feature",
+          "last_train_label_end"
+        ],
+        "title": "Fit"
+      },
+      "Fold": {
+        "properties": {
+          "train_dates": {
+            "type": "integer",
+            "title": "Train Dates"
+          },
+          "last_train_feature": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Train Feature"
+          },
+          "last_train_label_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Train Label End"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "label_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Label End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_dates",
+          "last_train_feature",
+          "last_train_label_end",
+          "as_of",
+          "label_end"
+        ],
+        "title": "Fold"
+      },
+      "InputIssue": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Loc"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Msg"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "InputIssue"
+      },
+      "Metrics": {
+        "properties": {
+          "annual_return": {
+            "type": "number",
+            "title": "Annual Return"
+          },
+          "volatility": {
+            "type": "number",
+            "title": "Volatility"
+          },
+          "sharpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sharpe"
+          },
+          "sortino": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sortino"
+          },
+          "max_drawdown": {
+            "type": "number",
+            "title": "Max Drawdown"
+          },
+          "historical_var_95": {
+            "type": "number",
+            "title": "Historical Var 95"
+          },
+          "historical_cvar_95": {
+            "type": "number",
+            "title": "Historical Cvar 95"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "turnover": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnover"
+          }
+        },
+        "type": "object",
+        "required": [
+          "annual_return",
+          "volatility",
+          "sharpe",
+          "sortino",
+          "max_drawdown",
+          "historical_var_95",
+          "historical_cvar_95",
+          "sessions",
+          "turnover"
+        ],
+        "title": "Metrics"
+      },
+      "OptimizeRequest": {
+        "properties": {
+          "assets": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assets"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "conservative",
+              "balanced",
+              "aggressive"
+            ],
+            "title": "Profile",
+            "default": "balanced"
+          },
+          "forecast_model": {
+            "type": "string",
+            "enum": [
+              "ridge",
+              "factor_score"
+            ],
+            "title": "Forecast Model",
+            "default": "ridge"
+          },
+          "horizon_sessions": {
+            "type": "integer",
+            "maximum": 126.0,
+            "minimum": 1.0,
+            "title": "Horizon Sessions",
+            "description": "Forecast holding period in trading sessions after fill.",
+            "default": 21
+          },
+          "enabled_groups": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "momentum",
+                    "volatility",
+                    "mean_reversion",
+                    "trend",
+                    "risk_adjusted"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled Groups"
+          },
+          "current_weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number",
+                  "maximum": 1.0,
+                  "minimum": 0.0
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Weights",
+            "description": "Include CASH. Omitted symbols have zero weight; default is all cash."
+          },
+          "max_weight": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Weight"
+          },
+          "min_cash": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Cash"
+          },
+          "target_vol": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Vol",
+            "description": "Annual volatility ceiling; null uses the preset."
+          },
+          "risk_preference": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 50.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Preference"
+          },
+          "risk_budgets": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Budgets"
+          },
+          "turnover_limit": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnover Limit"
+          },
+          "turnover_penalty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnover Penalty"
+          },
+          "fee_bps": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Fee Bps",
+            "description": "Fee in basis points per unit of one-way turnover.",
+            "default": 5
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "equal_weight",
+              "min_variance",
+              "risk_parity",
+              "mean_variance"
+            ],
+            "title": "Method",
+            "default": "mean_variance"
+          },
+          "include_frontier": {
+            "type": "boolean",
+            "title": "Include Frontier",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "OptimizeRequest"
+      },
+      "OptimizeResponse": {
+        "properties": {
+          "data_label": {
+            "type": "string",
+            "title": "Data Label"
+          },
+          "data_sha256": {
+            "type": "string",
+            "title": "Data Sha256"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "equal_weight",
+              "min_variance",
+              "risk_parity",
+              "mean_variance"
+            ],
+            "title": "Method"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "conservative",
+              "balanced",
+              "aggressive"
+            ],
+            "title": "Profile"
+          },
+          "assets": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AssetSignal"
+            },
+            "type": "object",
+            "title": "Assets"
+          },
+          "model_validation": {
+            "$ref": "#/components/schemas/Validation"
+          },
+          "model_fit": {
+            "$ref": "#/components/schemas/Fit"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "expected_horizon_return": {
+            "type": "number",
+            "title": "Expected Horizon Return"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/Risk"
+          },
+          "turnover": {
+            "type": "number",
+            "title": "Turnover"
+          },
+          "estimated_fee_fraction": {
+            "type": "number",
+            "title": "Estimated Fee Fraction"
+          },
+          "assumptions": {
+            "$ref": "#/components/schemas/Assumptions"
+          },
+          "solver": {
+            "$ref": "#/components/schemas/Solver"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/Attribution"
+          },
+          "benchmark": {
+            "$ref": "#/components/schemas/Benchmark"
+          },
+          "frontier": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Point"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frontier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data_label",
+          "data_sha256",
+          "as_of",
+          "method",
+          "profile",
+          "assets",
+          "model_validation",
+          "model_fit",
+          "weights",
+          "expected_horizon_return",
+          "risk",
+          "turnover",
+          "estimated_fee_fraction",
+          "assumptions",
+          "solver",
+          "attribution",
+          "benchmark"
+        ],
+        "title": "OptimizeResponse"
+      },
+      "Point": {
+        "properties": {
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "expected_horizon_return": {
+            "type": "number",
+            "title": "Expected Horizon Return"
+          },
+          "annual_volatility": {
+            "type": "number",
+            "title": "Annual Volatility"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weights",
+          "expected_horizon_return",
+          "annual_volatility"
+        ],
+        "title": "Point"
+      },
+      "PolicyView": {
+        "properties": {
+          "min_cash": {
+            "type": "number",
+            "title": "Min Cash"
+          },
+          "max_weight": {
+            "type": "number",
+            "title": "Max Weight"
+          },
+          "risk_preference": {
+            "type": "number",
+            "title": "Risk Preference"
+          },
+          "target_vol": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Vol"
+          },
+          "turnover_limit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnover Limit"
+          },
+          "turnover_penalty": {
+            "type": "number",
+            "title": "Turnover Penalty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "min_cash",
+          "max_weight",
+          "risk_preference",
+          "target_vol",
+          "turnover_limit",
+          "turnover_penalty"
+        ],
+        "title": "PolicyView"
+      },
+      "Provenance": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "first": {
+            "type": "string",
+            "format": "date",
+            "title": "First"
+          },
+          "last": {
+            "type": "string",
+            "format": "date",
+            "title": "Last"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "missing_cells": {
+            "type": "integer",
+            "title": "Missing Cells"
+          },
+          "filled_cells": {
+            "type": "integer",
+            "title": "Filled Cells"
+          },
+          "trimmed_sessions": {
+            "type": "integer",
+            "title": "Trimmed Sessions"
+          },
+          "extreme_daily_moves": {
+            "items": {
+              "$ref": "#/components/schemas/ExtremeMove"
+            },
+            "type": "array",
+            "title": "Extreme Daily Moves"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "source",
+          "sha256",
+          "first",
+          "last",
+          "sessions",
+          "timezone",
+          "missing_cells",
+          "filled_cells",
+          "trimmed_sessions",
+          "extreme_daily_moves"
+        ],
+        "title": "Provenance"
+      },
+      "Rebalance": {
+        "properties": {
+          "signal_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Signal Date"
+          },
+          "execution_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Execution Date"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "target": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Target"
+          },
+          "turnover": {
+            "type": "number",
+            "title": "Turnover"
+          },
+          "fee_fraction": {
+            "type": "number",
+            "title": "Fee Fraction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signal_date",
+          "execution_date",
+          "effective_from",
+          "status",
+          "weights",
+          "target",
+          "turnover",
+          "fee_fraction"
+        ],
+        "title": "Rebalance"
+      },
+      "Risk": {
+        "properties": {
+          "annual_volatility": {
+            "type": "number",
+            "title": "Annual Volatility"
+          },
+          "concentration_hhi": {
+            "type": "number",
+            "title": "Concentration Hhi"
+          },
+          "risk_contribution": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Risk Contribution"
+          },
+          "correlation_matrix": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Correlation Matrix"
+          },
+          "historical_constant_mix": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "historical_observations": {
+            "type": "integer",
+            "title": "Historical Observations"
+          },
+          "scenarios": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Scenario"
+            },
+            "type": "object",
+            "title": "Scenarios"
+          },
+          "scenario_measure": {
+            "type": "string",
+            "title": "Scenario Measure"
+          }
+        },
+        "type": "object",
+        "required": [
+          "annual_volatility",
+          "concentration_hhi",
+          "risk_contribution",
+          "correlation_matrix",
+          "historical_constant_mix",
+          "historical_observations",
+          "scenarios",
+          "scenario_measure"
+        ],
+        "title": "Risk"
+      },
+      "RiskRequest": {
+        "properties": {
+          "assets": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assets"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": 0.0
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "current_weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number",
+                  "maximum": 1.0,
+                  "minimum": 0.0
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Weights"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "weights"
+        ],
+        "title": "RiskRequest"
+      },
+      "RiskResponse": {
+        "properties": {
+          "data_label": {
+            "type": "string",
+            "title": "Data Label"
+          },
+          "data_sha256": {
+            "type": "string",
+            "title": "Data Sha256"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "turnover": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnover"
+          },
+          "covariance": {
+            "$ref": "#/components/schemas/Covariance"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/Risk"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data_label",
+          "data_sha256",
+          "as_of",
+          "weights",
+          "turnover",
+          "covariance",
+          "risk"
+        ],
+        "title": "RiskResponse"
+      },
+      "Scenario": {
+        "properties": {
+          "estimated_loss": {
+            "type": "number",
+            "title": "Estimated Loss"
+          },
+          "component_losses": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Component Losses"
+          },
+          "largest_risk_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Largest Risk Source"
+          },
+          "volatility_multiplier": {
+            "type": "number",
+            "title": "Volatility Multiplier"
+          },
+          "correlation_blend": {
+            "type": "number",
+            "title": "Correlation Blend"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimated_loss",
+          "component_losses",
+          "largest_risk_source",
+          "volatility_multiplier",
+          "correlation_blend"
+        ],
+        "title": "Scenario"
+      },
+      "Segment": {
+        "properties": {
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "curve": {
+            "items": {
+              "$ref": "#/components/schemas/CurvePoint"
+            },
+            "type": "array",
+            "title": "Curve"
+          },
+          "cost_sensitivity_annual_return": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Cost Sensitivity Annual Return"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metrics",
+          "curve",
+          "cost_sensitivity_annual_return"
+        ],
+        "title": "Segment"
+      },
+      "SignalResponse": {
+        "properties": {
+          "data_label": {
+            "type": "string",
+            "title": "Data Label"
+          },
+          "data_sha256": {
+            "type": "string",
+            "title": "Data Sha256"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "horizon_sessions": {
+            "type": "integer",
+            "title": "Horizon Sessions"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "alpha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alpha"
+          },
+          "enabled_groups": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "momentum",
+                "volatility",
+                "mean_reversion",
+                "trend",
+                "risk_adjusted"
+              ]
+            },
+            "type": "array",
+            "title": "Enabled Groups"
+          },
+          "assets": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AssetSignal"
+            },
+            "type": "object",
+            "title": "Assets"
+          },
+          "fit": {
+            "$ref": "#/components/schemas/Fit"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/Validation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data_label",
+          "data_sha256",
+          "as_of",
+          "horizon_sessions",
+          "model",
+          "alpha",
+          "enabled_groups",
+          "assets",
+          "fit",
+          "validation"
+        ],
+        "title": "SignalResponse"
+      },
+      "Solver": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "algorithm": {
+            "type": "string",
+            "title": "Algorithm"
+          },
+          "risky_exposure": {
+            "type": "number",
+            "title": "Risky Exposure"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "algorithm",
+          "risky_exposure"
+        ],
+        "title": "Solver"
+      },
+      "Strategy": {
+        "properties": {
+          "in_sample": {
+            "$ref": "#/components/schemas/Segment"
+          },
+          "out_of_sample": {
+            "$ref": "#/components/schemas/Segment"
+          },
+          "rebalances": {
+            "items": {
+              "$ref": "#/components/schemas/Rebalance"
+            },
+            "type": "array",
+            "title": "Rebalances"
+          }
+        },
+        "type": "object",
+        "required": [
+          "in_sample",
+          "out_of_sample",
+          "rebalances"
+        ],
+        "title": "Strategy"
+      },
+      "Validation": {
+        "properties": {
+          "folds": {
+            "items": {
+              "$ref": "#/components/schemas/Fold"
+            },
+            "type": "array",
+            "title": "Folds"
+          },
+          "observations": {
+            "type": "integer",
+            "title": "Observations"
+          },
+          "mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mae"
+          },
+          "rmse": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rmse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folds",
+          "observations",
+          "mae",
+          "rmse"
+        ],
+        "title": "Validation"
+      }
+    }
+  }
+}
