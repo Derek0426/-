@@ -17,6 +17,8 @@ ALLOCATIONS = {
 SYMBOLS = ("XAU-DEMO", "NAS-DEMO")
 SEED = 20261204
 MINUTES = 90
+VALUATION_START = "2021-12-31"
+VALUATION_END = "2024-12-31"
 # Quantity is counted in integer increments. The two products have different
 # contract sizes, order floors, gross leverage and simulated per-night charges.
 STEP_UNITS = (1.0, .1)
@@ -62,7 +64,7 @@ class Position:
 
 def synthetic_feed():
     """Freeze quotes, depth and prior-bar decisions with fixed independent RNGs."""
-    days = pd.bdate_range("2025-04-21", periods=126, tz="UTC")
+    days = pd.bdate_range(VALUATION_START, VALUATION_END, inclusive="right", tz="UTC")
     clock = pd.DatetimeIndex(np.repeat(days.asi8, MINUTES), tz="UTC") + pd.to_timedelta(
         np.tile(np.arange(MINUTES), len(days)) + 13 * 60 + 30, unit="min")
     steps = len(clock)
@@ -113,7 +115,7 @@ def simulate(feed, capital_percent, terms=DemoTerms(), pressure=False):
     event_count = dict(small_order=0, insufficient_margin=0, limit_no_fill=0, partial_fill=0,
                        daily_limit_days=0, total_limit_count=0)
     daily_blocked = False
-    stopped = False
+    total_limit_time = None
 
     def note(i, order, action, lots=0, price=None, pnl=None, risk_target=None):
         intent = order.intent
@@ -180,17 +182,22 @@ def simulate(feed, capital_percent, terms=DemoTerms(), pressure=False):
                 exit_order(i, key, "session_close")
 
         equity, used, _ = value_and_margin(i)
-        if not daily_blocked and not stopped and equity <= day_open * (1 - terms.daily_limit_pct / 100):
+        if not daily_blocked and equity <= day_open * (1 - terms.daily_limit_pct / 100):
             daily_blocked = True
             event_count["daily_limit_days"] += 1
-        if not stopped and equity <= terms.starting_cash * (1 - terms.total_limit_pct / 100):
-            stopped = True
+        total_breached = equity <= terms.starting_cash * (1 - terms.total_limit_pct / 100)
+        if total_breached:
+            total_limit_time = clock[i]
             event_count["total_limit_count"] += 1
-        if daily_blocked or stopped:
+        if daily_blocked or total_breached:
             for order in list(pending):
                 cancel(i, order, "risk_halt")
             for key in list(position):
                 exit_order(i, key, "risk_halt")
+            if total_breached:
+                # After the terminal halt the liquidated account carries cash to the observation end.
+                nav[i:] = cash
+                break
             nav[i] = cash
             continue
 
@@ -263,15 +270,21 @@ def simulate(feed, capital_percent, terms=DemoTerms(), pressure=False):
     np.testing.assert_allclose(nav[-1] - terms.starting_cash, net.sum(), atol=1e-7)
     path = np.r_[terms.starting_cash, nav]
     max_drawdown = 1 - float(np.min(path / np.maximum.accumulate(path)))
-    daily = pd.Series(path[MINUTES::MINUTES], index=clock[MINUTES-1::MINUTES].normalize())
-    returns = daily.to_numpy() / np.r_[terms.starting_cash, daily.to_numpy()[:-1]] - 1
+    dates = clock[MINUTES-1::MINUTES].normalize()
+    initial_date = dates[0] - pd.offsets.BDay()
+    dates = dates.insert(0, initial_date)
+    daily = pd.Series(np.r_[terms.starting_cash, path[MINUTES::MINUTES]], index=dates)
+    sessions = len(daily) - 1
+    years = (dates[-1] - initial_date).days / 365.2425
+    returns = daily.pct_change().iloc[1:].to_numpy()
     sd = returns.std(ddof=1)
-    annual = (path[-1] / terms.starting_cash)**(252 / len(daily)) - 1 if path.min() > 0 else None
+    annual = (path[-1] / terms.starting_cash)**(1 / years) - 1 if path.min() > 0 else None
     return dict(daily=daily, minute=pd.Series(nav, index=clock), last_equity=float(path[-1]),
                 total_return=float(path[-1] / terms.starting_cash - 1), annual_return=annual,
                 sharpe=float(returns.mean() / sd * sqrt(252)) if sd > 0 and path.min() > 0 else None,
                 calmar=annual / max_drawdown if annual is not None and max_drawdown else None,
-                max_drawdown=max_drawdown, counts=event_count,
+                max_drawdown=max_drawdown, counts=event_count, sessions=sessions,
+                total_limit_time=total_limit_time,
                 contribution={seat:float(value) for seat, value in zip(SEATS, net)},
                 ledger=pd.DataFrame(events),
                 open_positions=dict((f"{SEATS[intent.seat]}-{born}",holding.lots)
