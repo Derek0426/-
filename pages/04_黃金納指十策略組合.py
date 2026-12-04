@@ -23,7 +23,7 @@ def replay(weights, terms, pressure):
 
 st.set_page_config(page_title="黃金納指十策略組合", page_icon="▦", layout="wide")
 st.title("黃金 × 納指十策略組合")
-st.caption("基金產品原型 · 合成報價與訂單 · 一個模擬帳戶共用資金與保證金")
+st.caption("三年基金產品原型 · 合成報價與訂單 · 共用資金與保證金")
 st.page_link("pages/03_自訂投組回測.py", label="返回自訂投組計算器")
 
 candidate = st.selectbox("組合", tuple(ALLOCATIONS), format_func=NAMES.__getitem__)
@@ -62,15 +62,23 @@ for name, result, line in (("原生展示成本", normal, "solid"), ("壓力成�
     daily = result["daily"]
     fig.add_scatter(x=daily.index, y=daily.where(daily > 0), name=name, mode="lines",
                     line={"color":PALETTE[0 if line == "solid" else 1],"dash":line,"width":2.5})
+    stopped = result["total_limit_time"]
+    if stopped is not None:
+        fig.add_scatter(x=[stopped], y=[result["minute"].loc[stopped]], mode="markers",
+                        name=f"{name}停止交易", marker={"symbol":"x","size":10,
+                                                     "color":PALETTE[0 if line == "solid" else 1]})
 fig.update_layout(yaxis_type="log", yaxis_title="權益（USD，Log Y）", hovermode="x unified",
                   height=430, margin={"l":5,"r":10,"t":12,"b":12}, legend={"orientation":"h","y":1.08})
 st.plotly_chart(fig, use_container_width=True)
-st.caption("126 個合成交易日，每日 90 個分鐘報價。圖為日末權益，最大回撤使用本模擬的分鐘權益。")
+first, last = normal["daily"].index[[0, -1]]
+st.caption(f"三年觀察期 {first:%Y-%m-%d} 至 {last:%Y-%m-%d}（UTC） · {normal['sessions']} 個合成交易日，每日 90 個分鐘報價。"
+           "觸及總損線即平倉，剩餘日期保留現金。Sharpe 與 Calmar 皆以完整觀察期計算。")
 
 def summary_row(label, result):
     return {"成本":label, "Sharpe":result["sharpe"], "Calmar":result["calmar"],
             "總報酬":result["total_return"], "分鐘最大回撤":result["max_drawdown"],
-            "觸及日損的日數":result["counts"]["daily_limit_days"], "觸及總損次數":result["counts"]["total_limit_count"]}
+            "觸及日損的日數":result["counts"]["daily_limit_days"], "觸及總損次數":result["counts"]["total_limit_count"],
+            "停單日期":result["total_limit_time"].strftime("%Y-%m-%d") if result["total_limit_time"] is not None else "—"}
 
 
 st.dataframe(pd.DataFrame([summary_row("原生展示", normal), summary_row("壓力", stress)]), hide_index=True,
