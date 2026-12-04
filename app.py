@@ -38,7 +38,8 @@ C_TEXT2 = "#666666"
 ASSET_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 C_NONINV = "#c8c8c8"
 
-st.set_page_config(page_title=APP_TITLE, page_icon="📊", layout="wide", initial_sidebar_state="collapsed")
+LOGO = Path(__file__).parent / "assets" / "icon.png"
+st.set_page_config(page_title=APP_TITLE, page_icon=str(LOGO) if LOGO.exists() else "📊", layout="wide", initial_sidebar_state="collapsed")
 
 # 字放大、中文字型（投影幕上要看得清楚）
 st.markdown(f"""
