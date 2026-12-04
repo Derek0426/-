@@ -39,6 +39,19 @@
     }
   },
   {
+    "id": "taiwan_strait",
+    "name": "台海緊張（假設情境）",
+    "job_loss_months": 0,
+    "asset_shocks": {
+      "TW_TECH": -0.4,
+      "TW_EQ": -0.3,
+      "US_EQ": -0.1,
+      "GL_BOND": 0.03,
+      "GOLD": 0.15,
+      "CASH": 0.0
+    }
+  },
+  {
     "id": "jobloss",
     "name": "失業 6 個月",
     "job_loss_months": 6,
