@@ -7,6 +7,7 @@ from core.portfolio_lab import DEFAULT_WEIGHTS, PRODUCTS, RF, SOURCE, compare_le
 
 st.set_page_config(page_title="自訂投組回測", page_icon="📈", layout="wide")
 st.title("自訂投組回測")
+st.page_link("pages/04_黃金納指十策略組合.py", label="查看黃金 × 納指十策略組合")
 st.caption("選擇產品、填入資金權重，比較同一組配置在 1–5 倍槓桿下的三年表現。")
 st.info(f"{SOURCE} · 清單使用合成價格、按工作日模擬各類產品。")
 
