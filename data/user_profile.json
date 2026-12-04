@@ -1,0 +1,66 @@
+{
+  "name": "王小明（虛構人物）",
+  "age": 32,
+  "occupation": "科技業工程師",
+  "monthly_income": 85000,
+  "monthly_expenses": 50000,
+  "income_stability": "穩定",
+  "dependents": 1,
+  "accounts": [
+    {
+      "institution": "華南銀行",
+      "product": "活期存款",
+      "kind": "asset",
+      "balance": 380000,
+      "asset_id": "CASH"
+    },
+    {
+      "institution": "華南銀行",
+      "product": "定期存款",
+      "kind": "asset",
+      "balance": 200000,
+      "asset_id": "CASH"
+    },
+    {
+      "institution": "A 證券",
+      "product": "台股個股（半導體、IC 設計）",
+      "kind": "asset",
+      "balance": 1650000,
+      "asset_id": "TW_TECH"
+    },
+    {
+      "institution": "A 證券",
+      "product": "台股大盤 ETF",
+      "kind": "asset",
+      "balance": 280000,
+      "asset_id": "TW_EQ"
+    },
+    {
+      "institution": "B 證券",
+      "product": "複委託美股 ETF",
+      "kind": "asset",
+      "balance": 320000,
+      "asset_id": "US_EQ"
+    },
+    {
+      "institution": "C 人壽",
+      "product": "儲蓄險（保單價值）",
+      "kind": "asset",
+      "balance": 260000,
+      "asset_id": null
+    },
+    {
+      "institution": "D 銀行",
+      "product": "信用貸款",
+      "kind": "liability",
+      "balance": 450000,
+      "monthly_payment": 9800
+    },
+    {
+      "institution": "E 銀行",
+      "product": "信用卡未繳",
+      "kind": "liability",
+      "balance": 38000
+    }
+  ]
+}

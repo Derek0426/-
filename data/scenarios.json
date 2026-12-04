@@ -1,0 +1,60 @@
+[
+  {
+    "id": "crash",
+    "name": "股災（類 2008 金融海嘯）",
+    "job_loss_months": 0,
+    "asset_shocks": {
+      "TW_TECH": -0.5,
+      "TW_EQ": -0.45,
+      "US_EQ": -0.4,
+      "GL_BOND": 0.05,
+      "GOLD": 0.1,
+      "CASH": 0.0
+    }
+  },
+  {
+    "id": "tech",
+    "name": "科技股大修正",
+    "job_loss_months": 0,
+    "asset_shocks": {
+      "TW_TECH": -0.35,
+      "TW_EQ": -0.2,
+      "US_EQ": -0.15,
+      "GL_BOND": 0.02,
+      "GOLD": 0.0,
+      "CASH": 0.0
+    }
+  },
+  {
+    "id": "rates",
+    "name": "急升息（股債雙殺）",
+    "job_loss_months": 0,
+    "asset_shocks": {
+      "TW_TECH": -0.25,
+      "TW_EQ": -0.15,
+      "US_EQ": -0.15,
+      "GL_BOND": -0.1,
+      "GOLD": -0.05,
+      "CASH": 0.0
+    }
+  },
+  {
+    "id": "jobloss",
+    "name": "失業 6 個月",
+    "job_loss_months": 6,
+    "asset_shocks": {}
+  },
+  {
+    "id": "combo",
+    "name": "股災 ＋ 失業 6 個月",
+    "job_loss_months": 6,
+    "asset_shocks": {
+      "TW_TECH": -0.5,
+      "TW_EQ": -0.45,
+      "US_EQ": -0.4,
+      "GL_BOND": 0.05,
+      "GOLD": 0.1,
+      "CASH": 0.0
+    }
+  }
+]

@@ -1,0 +1,16 @@
+# 機密：API key 只放 .env，絕對不要 commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 系統 / 編輯器
+.DS_Store
+.vscode/
+.idea/
+.streamlit/secrets.toml
