@@ -1,5 +1,23 @@
 # Quantitative Portfolio Intelligence Engine
 
+## 串接團隊的 Streamlit
+
+從團隊 repo 根目錄執行下列指令。已提交的 `data/model_output.json` 可供前端離線讀取。只有重新計算時才需要安裝量化套件。
+
+```bash
+python -m pip install -r requirements.txt -r quant_engine/requirements-test.txt
+python -m quant_engine.team_export
+python -m core.contract data/model_output.json
+python -m pytest quant_engine/tests -q
+streamlit run app.py
+```
+
+匯出器使用隊伍定義的五種風險資產與現金。五條合成日線分開模擬，Ridge 預測 21 個交易日的報酬，再乘以 252/21 供前端以年化小數比較。風險估計使用 Ledoit-Wolf 共變異數。現金按無風險利率、零波動處理。最大夏普組合排除現金，23 組效用配置和 40 個效率前緣目標點則允許現金，單檔上限均為 35%。
+
+樣本外比較使用 2021 年最後兩個收盤分別決策與成交，扣除進場成本 5 bps 後持有至 2024 年底。淨值以月底取樣，配合 Streamlit 的 12 期年化公式。60/40 與等權組合作為獨立基準。所有市場數字均來自 Synthetic Demo Data。
+
+更新結果後在側欄按「重新載入資料」。匯出前會檢查帳戶與壓力情境的資產代號。匯出過程只寫入模型 JSON。獨立 FastAPI 的五資產 Demo 仍可按下列方式啟動。
+
 這是一個可獨立啟動、也能掛載到隊友 FastAPI 後端的量化引擎。隨附 5 條模擬資產日線、880 個週一至週五觀測值，使用固定種子 731904。所有 Demo、報酬、預測誤差和風險數字均來自 **Synthetic Demo Data**。服務只讀取本機行情，不需要 AWS、LLM 或行情金鑰。
 
 ## Windows 快速啟動
