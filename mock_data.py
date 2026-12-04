@@ -149,7 +149,14 @@ SCENARIOS = [
 
 
 if __name__ == "__main__":
-    (OUT / "model_output.json").write_text(json.dumps(build_model_output(), ensure_ascii=False, indent=2), encoding="utf-8")
-    (OUT / "user_profile.json").write_text(json.dumps(USER, ensure_ascii=False, indent=2), encoding="utf-8")
-    (OUT / "scenarios.json").write_text(json.dumps(SCENARIOS, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("wrote", [p.name for p in OUT.glob("*.json")])
+    for name, make in [("model_output.json", build_model_output),
+                       ("user_profile.json", lambda: USER), ("scenarios.json", lambda: SCENARIOS)]:
+        path = OUT / name
+        if path.exists():
+            print("keeping", name)
+            continue
+        payload = json.dumps(make(), ensure_ascii=False, indent=2)
+        with path.open("x", encoding="utf-8") as stream:
+            stream.write(payload)
+        print("wrote", name)
+
