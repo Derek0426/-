@@ -40,6 +40,9 @@ C_NONINV = "#c8c8c8"
 
 LOGO = Path(__file__).parent / "assets" / "icon.png"
 st.set_page_config(page_title=APP_TITLE, page_icon=str(LOGO) if LOGO.exists() else "📊", layout="wide", initial_sidebar_state="collapsed")
+LOGO_FULL = Path(__file__).parent / "logo_full.png"
+if LOGO_FULL.exists() and LOGO.exists():
+    st.logo(str(LOGO_FULL), icon_image=str(LOGO), size="large")   # 左上角 logo
 
 # 字放大、中文字型（投影幕上要看得清楚）
 st.markdown(f"""

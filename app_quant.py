@@ -46,7 +46,11 @@ LABEL_TO_PROFILE = {"保守型": "conservative", "穩健型": "balanced", "積�
 METHODS = {"mean_variance": "均值變異（本系統建議）", "min_variance": "最小變異",
            "risk_parity": "風險平價", "equal_weight": "平均分配"}
 
-st.set_page_config(page_title=APP_TITLE, page_icon="📊", layout="wide", initial_sidebar_state="collapsed")
+LOGO = Path(__file__).parent / "assets" / "icon.png"
+LOGO_FULL = Path(__file__).parent / "logo_full.png"
+st.set_page_config(page_title=APP_TITLE, page_icon=str(LOGO) if LOGO.exists() else "📊", layout="wide", initial_sidebar_state="collapsed")
+if LOGO_FULL.exists() and LOGO.exists():
+    st.logo(str(LOGO_FULL), icon_image=str(LOGO), size="large")   # 左上角 logo
 st.markdown(f"""
 <style>
   h1, h2, h3, p, li, label, td, th, [data-testid="stMarkdownContainer"] {{ font-family: {FONT}; }}
